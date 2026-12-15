@@ -38,7 +38,8 @@ permissions:
 jobs:
   dependency-matrix:
     name: Test Python ${{ matrix.python-version }} with ${{ matrix.deps-type }} dependencies
-    runs-on: ubuntu-latest
+    # Ubuntu 26.04 (ubuntu-latest) has no Python 3.9 build
+    runs-on: ${{ matrix.python-version == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -113,8 +114,10 @@ jobs:
 
   pip-freeze-testing:
     name: Test Client Pip Freeze Environments
-    runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.test_type == 'pip-freeze' || github.event_name == 'schedule'
+    # Ubuntu 26.04 (ubuntu-latest) has no Python 3.9 build
+    runs-on: ubuntu-24.04
+    # Not on the schedule: nothing sets FREEZE_FILE, so a scheduled run always failed
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.test_type == 'pip-freeze'
 
     steps:
       - uses: actions/checkout@v4
