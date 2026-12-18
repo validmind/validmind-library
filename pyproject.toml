@@ -158,6 +158,15 @@ dev = [
 requires = ["hatchling>=1.26.0"]
 build-backend = "hatchling.build"
 
+[tool.hatch.build]
+# .gitignore has a blanket `*.pkl` (line 191) for stray model artifacts, and
+# hatchling honours VCS ignore files. The sample models under
+# validmind/datasets are tracked deliberately (force-added) and are package
+# data, so name them here or they are silently dropped from the build.
+artifacts = [
+  "validmind/datasets/**/*.pkl",
+]
+
 [tool.hatch.build.targets.sdist]
 include = [
   "/validmind",
